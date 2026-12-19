@@ -1,0 +1,535 @@
+/* ---------- Theme colors ----------
+   @property turns the variable into a real <color>,
+   so the browser can animate it when JavaScript changes it. */
+@property --theme-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f8b62e;
+}
+
+@property --theme-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd866;
+}
+
+/* ---------- Variables ---------- */
+:root {
+  /* Colors */
+  --color-ink: #3a160a;
+  --color-cream: #fdf3df;
+  --color-accent: #f05a1a;
+
+  /* Sizes */
+  --page-padding: clamp(1.25rem, 3vw, 3.25rem);
+  --dot-size: 1.6rem;
+  --arrow-size: 4.25rem;
+  --glow-size: min(82vh, 88vw);
+  --can-height: min(84vh, 120vw);
+  --word-width: 94vw;
+  --word-height: min(29vw, 54vh);
+  --piece-scale: 1vmax; /* piece "size" from script.js × this */
+
+  /* Durations */
+  --duration-float: 5s;
+  --duration-switch: 900ms;
+  --duration-in: 1000ms;
+  --duration-out: 650ms;
+  --duration-caption: 600ms;
+  --delay-in: 300ms; /* the new flavor waits for the old one to clear */
+  --delay-word: 150ms;
+  --delay-caption: 400ms;
+  --stagger: 60ms;
+  --duration-hover: 450ms;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.85, 0.35);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1); /* small overshoot */
+
+  /* Movement */
+  --can-tilt: 18deg;
+  --float-distance: 1.2vh;
+  --can-drop: 110vh;
+  --can-spin: 45deg;
+  --word-shift: 45vw;
+  --caption-shift: 1.5rem;
+  --piece-fly: 1.4vmax; /* per % away from the center */
+  --piece-spin: 70deg;
+  --hover-lift: 2.5vh;
+  --hover-tilt: 5deg;
+
+  /* Animate the theme colors when JavaScript changes them */
+  transition:
+    --theme-background var(--duration-switch),
+    --theme-glow var(--duration-switch);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--color-ink);
+  background-color: var(--theme-background);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  color: inherit;
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* nav stays in the middle */
+  align-items: center;
+  padding: 1.25rem var(--page-padding);
+}
+
+.logo {
+  justify-self: start;
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 85%;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.nav-link {
+  position: relative;
+  padding-block: 0.35rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* Accent underline for the current page */
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  bottom: -0.2rem;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--color-accent);
+}
+
+.explore-button {
+  justify-self: end;
+  padding: 0.6rem 2.1rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition:
+    background-color var(--duration-hover),
+    color var(--duration-hover);
+}
+
+/* ---------- Slider ---------- */
+.slider {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  /* Lighter center fading into the theme color */
+  background: radial-gradient(
+    ellipse 70% 70% at 50% 45%,
+    color-mix(in srgb, var(--theme-glow) 45%, var(--theme-background)),
+    var(--theme-background)
+  );
+}
+
+/* Soft circle behind the can.
+   inset: 0 + fixed size + margin: auto = centered */
+.glow {
+  position: absolute;
+  inset: 0;
+  width: var(--glow-size);
+  height: var(--glow-size);
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--theme-glow) 0 55%,
+    color-mix(in srgb, var(--theme-glow) 40%, transparent) 70%,
+    transparent 71%
+  );
+}
+
+/* All slides fill the slider and sit on top of each other */
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Big background word ---------- */
+.word {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: var(--word-width);
+  height: var(--word-height);
+  margin: auto;
+  /* preserveAspectRatio="none" + textLength stretch the letters
+     to fill this box exactly, whatever the word */
+  overflow: visible;
+  font-size: 418px; /* in SVG units: capitals ≈ 300 units = the box height */
+  font-weight: 900;
+  font-stretch: 75%;
+  fill: var(--color-cream);
+
+  /* Waiting: off to the right */
+  opacity: 0;
+  translate: var(--word-shift) 0;
+  transition:
+    translate var(--duration-switch) var(--ease-out),
+    opacity var(--duration-switch) var(--ease-out);
+}
+
+.is-active .word {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: var(--delay-word);
+}
+
+.is-leaving .word {
+  translate: calc(var(--word-shift) * -1) 0;
+}
+
+/* ---------- The can ---------- */
+.can {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  height: var(--can-height);
+  margin: auto;
+  filter: drop-shadow(0 2.5vh 2.5vh rgb(60 20 0 / 0.25));
+  animation: float var(--duration-float) ease-in-out infinite alternate;
+
+  /* Waiting: below the screen, turned back */
+  opacity: 0;
+  translate: 0 var(--can-drop);
+  rotate: calc(var(--can-tilt) - var(--can-spin));
+  transition:
+    translate var(--duration-out) var(--ease-in),
+    rotate var(--duration-out) var(--ease-in),
+    opacity var(--duration-out) var(--ease-in);
+}
+
+.is-active .can {
+  opacity: 1;
+  translate: 0 0;
+  rotate: var(--can-tilt);
+  transition-duration: var(--duration-in);
+  transition-timing-function: var(--ease-settle);
+  transition-delay: var(--delay-in);
+}
+
+/* The old can falls behind the new one and fades out sooner */
+.is-leaving .can {
+  z-index: 2;
+  rotate: calc(var(--can-tilt) + var(--can-spin));
+  transition-duration: var(--duration-out), var(--duration-out), 400ms;
+}
+
+/* ---------- Float ----------
+   The switch moves things with `translate` and `rotate`,
+   the float uses `transform`: separate properties never overwrite each other. */
+@keyframes float {
+  from {
+    transform: translateY(calc(var(--float-distance) * -1));
+  }
+
+  to {
+    transform: translateY(var(--float-distance));
+  }
+}
+
+/* ---------- Fruit pieces, leaves and drops ----------
+   --x / --y = center of the piece in % of the slider.
+   Waiting pieces are pushed away from the center by their own distance
+   to it, so pieces near the edges fly further. */
+.piece {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  z-index: 4;
+  width: calc(var(--size) * var(--piece-scale));
+  pointer-events: none; /* never block the can's hover */
+  animation: float var(--duration-float) ease-in-out infinite alternate;
+  animation-delay: calc(var(--index) * -0.9s);
+
+  opacity: 0;
+  translate:
+    calc(-50% + (var(--x) - 50) * var(--piece-fly))
+    calc(-50% + (var(--y) - 50) * var(--piece-fly));
+  rotate: calc(var(--rotate) + var(--piece-spin));
+  transition:
+    translate var(--duration-switch) var(--ease-out),
+    rotate var(--duration-switch) var(--ease-out),
+    opacity 500ms var(--ease-out);
+}
+
+.is-active .piece {
+  opacity: 1;
+  translate: -50% -50%;
+  rotate: var(--rotate);
+  /* Stagger: each piece starts a little after the one before */
+  transition-delay: calc(var(--delay-in) + var(--index) * var(--stagger));
+}
+
+/* Splash drops sit behind the can */
+.piece-back {
+  z-index: 2;
+}
+
+/* Out-of-focus foreground pieces add depth */
+.piece-blur {
+  z-index: 5;
+  filter: blur(0.5vmax);
+}
+
+/* ---------- Caption ---------- */
+.caption {
+  position: absolute;
+  left: var(--page-padding);
+  bottom: calc(var(--page-padding) + 0.5rem);
+  z-index: 6;
+
+  opacity: 0;
+  translate: 0 var(--caption-shift);
+  transition:
+    translate var(--duration-caption) var(--ease-out),
+    opacity var(--duration-caption) var(--ease-out);
+}
+
+.is-active .caption {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: var(--delay-caption);
+}
+
+.is-leaving .caption {
+  translate: 0 calc(var(--caption-shift) * -1);
+}
+
+.caption-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.caption-tagline {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  font-weight: 500;
+}
+
+/* ---------- Dots and arrows ---------- */
+.controls {
+  position: absolute;
+  left: var(--page-padding);
+  right: var(--page-padding);
+  bottom: var(--page-padding);
+  z-index: 7;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* dots in the middle column */
+  align-items: center;
+}
+
+.dots {
+  grid-column: 2;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.arrows {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 1.25rem;
+}
+
+.dot {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  padding: 0;
+  border: 3px solid var(--color-cream);
+  border-radius: 50%;
+  background-color: var(--dot-color);
+  cursor: pointer;
+  transition:
+    scale var(--duration-hover) var(--ease-settle),
+    box-shadow var(--duration-hover);
+}
+
+.dot:hover {
+  scale: 1.15;
+}
+
+/* Active dot: bigger, with an ink ring */
+.dot[aria-pressed="true"] {
+  scale: 1.3;
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover),
+    color var(--duration-hover);
+}
+
+.arrow svg {
+  width: 45%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Hover and keyboard focus ---------- */
+.explore-button:hover,
+.arrow:hover {
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* The can lifts and tilts a little more.
+   (hover: hover) skips touch screens, where a tap would leave it stuck. */
+@media (hover: hover) {
+  .is-active .can:hover {
+    translate: 0 calc(var(--hover-lift) * -1);
+    rotate: calc(var(--can-tilt) + var(--hover-tilt));
+    transition-duration: var(--duration-hover);
+    transition-delay: 0ms;
+  }
+}
+
+.slider:has(:focus-visible) .is-active .can {
+  translate: 0 calc(var(--hover-lift) * -1);
+  rotate: calc(var(--can-tilt) + var(--hover-tilt));
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  /* Nav moves to its own row under the logo and the button */
+  .header {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.5rem;
+  }
+
+  .nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .nav-link {
+    font-size: 1.05rem;
+  }
+
+  .explore-button {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  .caption-title {
+    font-size: 1.6rem;
+  }
+}
+
+/* Phones: smaller can and pieces, caption above the controls */
+@media (max-width: 640px) {
+  :root {
+    --can-height: min(56svh, 125vw);
+    --glow-size: min(90vw, 56svh);
+    --word-height: 26svh; /* taller letters suit a portrait screen */
+    --piece-scale: 0.75vmax;
+    --arrow-size: 3.25rem;
+    --dot-size: 1.25rem;
+  }
+
+  .caption {
+    right: var(--page-padding);
+    bottom: calc(var(--page-padding) + var(--arrow-size) + 1.25rem);
+  }
+
+  .controls {
+    grid-template-columns: auto 1fr;
+  }
+
+  .dots {
+    grid-column: 1;
+  }
+
+  .arrows {
+    grid-column: 2;
+    gap: 0.75rem;
+  }
+}
+
+/* ---------- Reduced motion ----------
+   Every distance is a variable, so one block turns the movement off:
+   switching becomes a calm crossfade and nothing floats. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --can-drop: 0px;
+    --can-spin: 0deg;
+    --word-shift: 0px;
+    --caption-shift: 0px;
+    --piece-fly: 0px;
+    --piece-spin: 0deg;
+    --hover-lift: 0px;
+    --hover-tilt: 0deg;
+    --delay-in: 0ms;
+    --delay-word: 0ms;
+    --delay-caption: 0ms;
+    --stagger: 0ms;
+  }
+
+  .can,
+  .piece {
+    animation: none;
+  }
+}

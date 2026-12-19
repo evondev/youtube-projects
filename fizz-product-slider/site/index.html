@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FIZZ. — Sparkling Fruit Soda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <header class="header">
+      <a class="logo" href="#">FIZZ.</a>
+
+      <nav class="nav">
+        <a class="nav-link" href="#" aria-current="page">Home</a>
+        <a class="nav-link" href="#flavors">Flavors</a>
+        <a class="nav-link" href="#">Story</a>
+        <a class="nav-link" href="#">Contact</a>
+      </nav>
+
+      <a class="explore-button" href="#flavors">Explore Flavors</a>
+    </header>
+
+    <main class="slider" id="flavors" aria-label="FIZZ. flavors">
+      <div class="glow"></div>
+
+      <!-- script.js builds the slides and the dots from the flavors array -->
+      <div class="slides" aria-live="polite"></div>
+
+      <div class="controls">
+        <div class="dots"></div>
+
+        <div class="arrows">
+          <button class="arrow arrow-prev" type="button" aria-label="Previous flavor">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+          </button>
+          <button class="arrow arrow-next" type="button" aria-label="Next flavor">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
