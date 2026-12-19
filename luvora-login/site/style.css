@@ -1,0 +1,1087 @@
+/* ---------- Shared variables ---------- */
+/* Only what several parts use. A part's own values live in its rule. */
+:root {
+  /* Colors */
+  --color-background: #fdcae5;
+  --color-background-unlocked: #ffa9d6;
+  --color-ink: #22101a;
+  --color-muted: #9d8c99;
+  --color-field: #fdf3f9;
+  --color-field-border: #e8d3df;
+  --color-checkbox-border: #c1aebb;
+  --color-pink-strong: #e8338a;
+  --color-error: #b3122f;
+  --color-white: #ffffff;
+
+  /* Sizes */
+  --page-padding: clamp(1.25rem, 3.1vw, 3.5rem);
+  --header-height: clamp(4rem, 5.5vw, 6rem);
+
+  /* Durations */
+  --duration-loading: 600ms; /* script.js reads this one */
+  --duration-unlocked: 3000ms; /* this one */
+  --duration-shine: 900ms; /* and this one */
+  --duration-hover: 350ms;
+  --duration-parallax: 600ms;
+  --duration-lock-in: 1100ms;
+  --duration-bob: 4.8s;
+
+  /* Delays */
+  --delay-lock: 350ms;
+  --delay-float: calc(var(--delay-lock) + var(--duration-lock-in));
+  --stagger: 90ms;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots, then settles */
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  --duration-background: 900ms;
+
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow-x: hidden;
+  font-family: "Figtree", system-ui, sans-serif;
+  color: var(--color-ink);
+  background-color: var(--color-background);
+  transition: background-color var(--duration-background) var(--ease-in-out);
+}
+
+/* ---------- Elements ---------- */
+img {
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Keyboard focus ---------- */
+:focus-visible {
+  outline: 2px solid var(--color-pink-strong);
+  outline-offset: 3px;
+}
+
+/* ---------- Text only screen readers read ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+  padding-inline: var(--page-padding);
+}
+
+/* ---------- Logo ---------- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  font-size: clamp(1.9rem, 4.1vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.logo-icon {
+  width: 0.98em;
+  fill: currentColor;
+  rotate: -8deg;
+}
+
+/* ---------- Help link ---------- */
+.help-link {
+  padding: 0.4em 1em;
+  font-size: clamp(0.95rem, 1.32vw, 1.4rem);
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  transition:
+    background-color var(--duration-hover),
+    color var(--duration-hover);
+}
+
+.help-link:is(:hover, :focus-visible) {
+  color: var(--color-white);
+  background-color: var(--color-ink);
+}
+
+/* ---------- Layout: hero left, form right ---------- */
+.layout {
+  --layout-gap: clamp(1.5rem, 2.8vw, 3.5rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--layout-gap);
+  padding-inline: calc(var(--page-padding) * 0.8) var(--page-padding);
+  overflow-y: clip; /* the italic font box hangs below the hero: no page scroll */
+}
+
+/* ---------- Hero ---------- */
+/* Everything inside is sized in cqw (1cqw = 1% of the hero width), */
+/* so the whole picture scales as one piece. */
+.hero {
+  --pointer-x: 0; /* -1 … 1, set by script.js */
+  --pointer-y: 0;
+
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, calc((100svh - var(--header-height)) * 8 / 7));
+  aspect-ratio: 8 / 7;
+  min-height: 0; /* keep 8:7 even when the content inside is taller */
+  align-self: end;
+}
+
+/* ---------- Form column ---------- */
+/* Every form size is in em, so --form-size scales the whole form */
+.login {
+  --form-size: clamp(0.95rem, 1.35vw, 1.45rem);
+
+  padding-bottom: 1.2em; /* sits a little above the center, like the design */
+  font-size: var(--form-size);
+}
+
+/* ---------- Form heading ---------- */
+.login-title {
+  margin: 0;
+  font-size: 3em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.login-subtitle {
+  margin: 0.05em 0 0;
+  font-size: 1.28em;
+}
+
+.login-form {
+  margin-top: 1.65em;
+}
+
+/* ---------- Fields ---------- */
+.field {
+  position: relative;
+}
+
+.field + .field {
+  margin-top: 1.2em;
+}
+
+.field-label {
+  display: block;
+  margin: 0 0 0.5em 0.2em;
+  font-size: 1.22em;
+  font-weight: 700;
+}
+
+/* ---------- Pill input: icon + input (+ button) in one row ---------- */
+.field-control {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  height: 2.95em;
+  padding-inline: 1.35em 1.1em;
+  background-color: var(--color-field);
+  border: 1.5px solid var(--color-field-border);
+  border-radius: 999px;
+  transition:
+    border-color var(--duration-hover),
+    box-shadow var(--duration-hover);
+}
+
+.field-icon {
+  flex-shrink: 0;
+  width: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: color var(--duration-hover);
+}
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+.field-input::placeholder {
+  color: var(--color-muted);
+}
+
+/* ---------- Focus: pink border, pink icon, soft shadow ---------- */
+.field-control:focus-within {
+  border-color: var(--color-pink-strong);
+  box-shadow: 0 0.35em 1.2em rgb(232 51 138 / 0.18);
+}
+
+.field-control:focus-within .field-icon {
+  color: var(--color-pink-strong);
+}
+
+/* ---------- Error state: script.js sets aria-invalid ---------- */
+.field-control:has([aria-invalid="true"]) {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px rgb(179 18 47 / 0.12);
+}
+
+.field-control:has([aria-invalid="true"]) .field-icon {
+  color: var(--color-error);
+}
+
+/* Absolute: showing an error never pushes the form around */
+.field-error {
+  position: absolute;
+  top: 100%;
+  left: 1.4em;
+  margin: 0.3em 0 0;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--color-error);
+  animation: error-in var(--duration-hover) var(--ease-out);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+@keyframes error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+
+/* ---------- Show / hide password: both icons in one grid cell ---------- */
+.password-toggle {
+  display: grid;
+  flex-shrink: 0;
+  padding: 0.25em;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color var(--duration-hover);
+}
+
+.password-toggle:is(:hover, :focus-visible) {
+  color: var(--color-pink-strong);
+}
+
+.password-toggle svg {
+  grid-area: 1 / 1;
+  width: 1.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.password-toggle[aria-pressed="false"] .icon-eye-off,
+.password-toggle[aria-pressed="true"] .icon-eye {
+  visibility: hidden;
+}
+
+/* ---------- Form entrance: parts slide in from the right, one by one ---------- */
+.reveal {
+  --duration-reveal: 650ms;
+  --delay-form: 500ms;
+  --reveal-shift: 2.5rem;
+
+  animation: reveal var(--duration-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--delay-form) + var(--index) * var(--stagger));
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateX(var(--reveal-shift));
+  }
+}
+
+/* ---------- Remember me ---------- */
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: 1.35em;
+  font-size: 1.05em;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  cursor: pointer;
+}
+
+/* ---------- Checkbox: appearance none, then draw our own ---------- */
+.checkbox {
+  appearance: none;
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+  border: 1.5px solid var(--color-checkbox-border);
+  border-radius: 0.3em;
+  background: var(--color-field) center / 75% no-repeat;
+  transition:
+    background-color var(--duration-hover),
+    border-color var(--duration-hover);
+}
+
+.checkbox:checked {
+  background-color: var(--color-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  border-color: var(--color-ink);
+}
+
+/* ---------- Links: the underline is a background, so it can grow ---------- */
+.link {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+  transition:
+    background-size var(--duration-hover) var(--ease-out),
+    color var(--duration-hover);
+}
+
+.link:is(:hover, :focus-visible) {
+  background-size: 100% 1.5px;
+}
+
+.link-strong {
+  font-weight: 700;
+  background-size: 100% 2px;
+}
+
+.link-strong:is(:hover, :focus-visible) {
+  color: var(--color-pink-strong);
+  background-size: 100% 2px;
+}
+
+/* ---------- Sign in button: ::before is the pink fill ---------- */
+.sign-in {
+  --delay-success: 900ms; /* "Unlocked!" waits for the shackle */
+  --arrow-shift: 6px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2.5em;
+  margin-top: 1.3em;
+  font-size: 1.34em;
+  font-weight: 700;
+  color: var(--color-white);
+  background-color: var(--color-ink);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: scale 150ms var(--ease-out);
+}
+
+.sign-in::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: var(--color-pink-strong);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 500ms var(--ease-out);
+}
+
+.sign-in:is(:hover, :focus-visible)::before {
+  scale: 1 1;
+}
+
+.sign-in:active {
+  scale: 0.97;
+}
+
+/* ---------- Button content: 3 states stacked in one grid cell ---------- */
+.state {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  transition:
+    opacity 300ms var(--ease-out),
+    translate 400ms var(--ease-out);
+}
+
+.state svg {
+  width: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--duration-hover) var(--ease-out);
+}
+
+.sign-in:is(:hover, :focus-visible) .arrow {
+  translate: var(--arrow-shift) 0;
+}
+
+/* Loading and success wait below, hidden */
+.state-loading,
+.state-success {
+  opacity: 0;
+  translate: 0 100%;
+}
+
+/* ---------- Sign up ---------- */
+.signup {
+  margin: 1em 0 0;
+  font-size: 1.1em;
+  text-align: center;
+}
+
+/* ---------- Headline: one line behind the lock, one in front ---------- */
+.title-top,
+.title-bottom {
+  --duration-title: 900ms;
+  --text-shift: 6px; /* parallax: the text moves the other way */
+
+  position: absolute;
+  line-height: 1;
+  white-space: nowrap;
+  translate:
+    calc(var(--pointer-x) * var(--text-shift) * -1)
+    calc(var(--pointer-y) * var(--text-shift) * -1);
+  transition: translate var(--duration-parallax) var(--ease-out);
+}
+
+/* ---------- UNLOCK ---------- */
+.title-top {
+  z-index: 1;
+  top: -2.7cqw;
+  left: 0;
+  font-family: "Archivo", sans-serif;
+  font-weight: 900;
+  font-stretch: 78%;
+  font-size: 27.6cqw;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  animation: slide-down var(--duration-title) var(--ease-out) backwards;
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
+}
+
+/* ---------- your world. ---------- */
+.title-bottom {
+  --delay-title-bottom: 150ms;
+
+  z-index: 4;
+  top: 62cqw;
+  left: 5.6cqw;
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 23.5cqw;
+  letter-spacing: -0.035em;
+  animation: slide-up var(--duration-title) var(--ease-out) var(--delay-title-bottom) backwards;
+  pointer-events: none; /* lets the pointer reach the lock behind it */
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+/* ---------- Padlock ---------- */
+/* translate / rotate / scale: parallax, lean, hover. transform: shake, spring. */
+.lock {
+  --hover: 0; /* 1 while hovered */
+  --lean: 0deg; /* set by the form fields */
+  --lean-email: 7deg; /* lean toward the form */
+  --lean-password: -5deg; /* stand up straighter */
+  --lock-shift: 12px; /* parallax: max movement */
+  --lock-tilt: 4deg; /* parallax: max tilt */
+  --hover-lift: 10px;
+  --duration-shake: 550ms;
+  --duration-spring: 700ms;
+
+  position: absolute;
+  z-index: 2;
+  left: 21.7cqw;
+  top: 22cqw;
+  width: 52.4cqw;
+  container-type: inline-size; /* inside the lock, 1cqw = 1% of the lock width */
+  transform-origin: 50% 90%;
+  translate:
+    calc(var(--pointer-x) * var(--lock-shift))
+    calc(var(--pointer-y) * var(--lock-shift) - var(--hover) * var(--hover-lift));
+  rotate: calc(var(--pointer-x) * var(--lock-tilt) + var(--lean));
+  scale: calc(1 + var(--hover) * 0.05);
+  transition:
+    translate var(--duration-parallax) var(--ease-out),
+    rotate var(--duration-parallax) var(--ease-out),
+    scale var(--duration-hover) var(--ease-out);
+}
+
+/* ---------- Float layer: entrance, bob, sway ---------- */
+.lock-float {
+  --duration-sway: 7s;
+  --float-distance: 2.2cqw;
+  --sway-angle: 2deg;
+
+  animation:
+    lock-in var(--duration-lock-in) var(--ease-out) var(--delay-lock) backwards,
+    lock-bob var(--duration-bob) ease-in-out var(--delay-float) infinite,
+    lock-sway var(--duration-sway) ease-in-out var(--delay-float) infinite;
+}
+
+/* Scale up with a small turn, overshoot, settle */
+@keyframes lock-in {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -16deg;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.08;
+    rotate: 4deg;
+  }
+  78% {
+    scale: 0.97;
+    rotate: -1.5deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes lock-bob {
+  50% {
+    translate: 0 calc(var(--float-distance) * -1);
+  }
+}
+
+@keyframes lock-sway {
+  25% {
+    rotate: var(--sway-angle);
+  }
+  75% {
+    rotate: calc(var(--sway-angle) * -1);
+  }
+}
+
+/* ---------- Lock body ---------- */
+.lock-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+/* ---------- Shackle: behind the body, legs sink into the collars ---------- */
+.lock-shackle {
+  --axis: 18deg; /* the heart leans 18° clockwise: "up" for the lock points up-right */
+  --lift: 21cqw;
+  --swing: -24deg;
+  --duration-lift: 450ms;
+  --duration-swing: 650ms;
+  --delay-lift: 250ms; /* counted from .is-unlocked */
+  --delay-swing: 700ms;
+
+  position: absolute;
+  z-index: 1;
+  left: 19.5cqw;
+  top: -27.5cqw;
+  width: 70.4cqw;
+  transform-origin: 11% 77%; /* end of the left leg: the hinge */
+  transform: rotate(4deg); /* fits both legs into the collars */
+  /* closing: swing back first, then slide down */
+  transition:
+    rotate var(--duration-swing) var(--ease-in-out),
+    translate var(--duration-lift) var(--ease-in-out) var(--duration-swing);
+}
+
+/* ---------- Shadow: shrinks and fades while the lock floats up ---------- */
+.lock-shadow {
+  position: absolute;
+  z-index: 1;
+  left: 30cqw;
+  top: 66.5cqw;
+  width: 34cqw;
+  height: 7cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(225 40 120 / 0.5), transparent);
+  animation:
+    shadow-in var(--duration-lock-in) var(--ease-out) var(--delay-lock) backwards,
+    shadow-bob var(--duration-bob) ease-in-out var(--delay-float) infinite;
+}
+
+@keyframes shadow-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* Same timing as lock-bob: lock up = smaller, lighter shadow */
+@keyframes shadow-bob {
+  50% {
+    scale: 0.78;
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Glossy shine: a stripe masked to the heart ---------- */
+.lock-shine {
+  position: absolute;
+  z-index: 3;
+  left: 11.7cqw;
+  top: 20cqw;
+  width: 77cqw;
+  height: 57cqw;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+.lock-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.7) 50%, transparent 70%);
+  translate: calc(-100% + var(--hover) * 200%) 0;
+  transition: translate var(--duration-shine) var(--ease-in-out);
+}
+
+/* ---------- Lock hover (mouse only) ---------- */
+@media (hover: hover) {
+  .lock:hover {
+    --hover: 1;
+  }
+}
+
+/* ---------- Decorations: stars, heart, sparkles ---------- */
+/* translate / rotate / scale: parallax, burst, hover. The img inside drifts. */
+.decor {
+  --hover: 0; /* 1 while hovered */
+  --hover-turn: 45deg;
+  --hover-grow: 0.12;
+  --burst: 0; /* 1 while unlocked */
+  --burst-grow: 0.35;
+  --decor-shift: 14px; /* parallax: × each item's --depth */
+  --duration-pop: 700ms;
+  --duration-burst: 900ms;
+  --delay-decor: 900ms;
+  --delay-burst: 750ms;
+
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--x) - var(--size) / 2);
+  top: calc(var(--y) - var(--size) / 2);
+  width: var(--size);
+  translate:
+    calc(var(--pointer-x) * var(--depth) * var(--decor-shift) + var(--burst) * var(--fly-x))
+    calc(var(--pointer-y) * var(--depth) * var(--decor-shift) + var(--burst) * var(--fly-y));
+  rotate: calc(var(--burst) * var(--fly-spin) + var(--hover) * var(--hover-turn));
+  scale: calc(1 + var(--burst) * var(--burst-grow) + var(--hover) * var(--hover-grow));
+  transition:
+    translate var(--duration-parallax) var(--ease-out),
+    rotate var(--duration-hover) var(--ease-spring),
+    scale var(--duration-hover) var(--ease-spring);
+  animation: pop-in var(--duration-pop) var(--ease-spring) backwards;
+  animation-delay: calc(var(--delay-decor) + var(--index) * var(--stagger));
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0;
+    rotate: -120deg;
+  }
+}
+
+/* ---------- Drift: each image floats on its own ---------- */
+.decor img {
+  width: 100%;
+  transition: filter var(--duration-burst) var(--ease-out);
+  animation: var(--drift);
+}
+
+@keyframes drift {
+  from {
+    transform: rotate(var(--tilt));
+  }
+  to {
+    transform: translate(var(--float-x), var(--float-y)) rotate(calc(var(--tilt) + var(--float-turn)));
+  }
+}
+
+/* ---------- Chrome stars ---------- */
+.star-right {
+  --x: 82.3cqw;
+  --y: 29.7cqw;
+  --size: 16cqw;
+  --depth: 1.6;
+  --index: 0;
+  --drift: drift 4.2s ease-in-out infinite alternate;
+  --tilt: 2deg;
+  --float-x: 0.6cqw;
+  --float-y: -2.2cqw;
+  --float-turn: 10deg;
+  --fly-x: 13cqw;
+  --fly-y: -11cqw;
+  --fly-spin: 220deg;
+}
+
+.star-left {
+  --x: 15.8cqw;
+  --y: 53.6cqw;
+  --size: 13.5cqw;
+  --depth: -1.2; /* negative: moves against the pointer */
+  --index: 1;
+  --drift: drift 5.4s ease-in-out -1.5s infinite alternate;
+  --tilt: -10deg;
+  --float-x: -0.8cqw;
+  --float-y: 1.8cqw;
+  --float-turn: -12deg;
+  --fly-x: -8cqw;
+  --fly-y: 10cqw;
+  --fly-spin: -200deg;
+}
+
+/* ---------- Small heart ---------- */
+.heart {
+  --x: 80.7cqw;
+  --y: 49.5cqw;
+  --size: 9.5cqw;
+  --depth: 2.2;
+  --index: 2;
+  --drift: drift 3.6s ease-in-out -0.8s infinite alternate;
+  --tilt: -4deg;
+  --float-x: -0.5cqw;
+  --float-y: -1.6cqw;
+  --float-turn: 9deg;
+  --fly-x: 12cqw;
+  --fly-y: 11cqw;
+  --fly-spin: 40deg;
+  --hover-turn: 0deg; /* the heart beats instead */
+  --hover-grow: 0;
+  --duration-heartbeat: 900ms;
+}
+
+/* ---------- Sparkles: a 4-point star drawn with clip-path ---------- */
+.sparkle {
+  --burst-grow: 1;
+
+  aspect-ratio: 1;
+  pointer-events: none; /* too small to hover */
+}
+
+.sparkle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-white);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  animation: twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  50% {
+    opacity: 0.25;
+    scale: 0.45;
+  }
+}
+
+.sparkle-left {
+  --x: 16.1cqw;
+  --y: 40.1cqw;
+  --size: 3.8cqw;
+  --depth: 2.6;
+  --index: 3;
+  --twinkle-duration: 2.2s;
+  --twinkle-delay: 0s;
+  --fly-x: -6cqw;
+  --fly-y: -8cqw;
+  --fly-spin: 180deg;
+}
+
+.sparkle-right {
+  --x: 72.9cqw;
+  --y: 56.8cqw;
+  --size: 4.2cqw;
+  --depth: -2;
+  --index: 4;
+  --twinkle-duration: 2.9s;
+  --twinkle-delay: -1.2s;
+  --fly-x: 7cqw;
+  --fly-y: 6cqw;
+  --fly-spin: -180deg;
+}
+
+/* ---------- Decoration hover: stars turn, the heart beats ---------- */
+@media (hover: hover) {
+  .decor:hover {
+    --hover: 1;
+  }
+
+  .heart:hover img {
+    animation: var(--drift), heartbeat var(--duration-heartbeat) ease-in-out infinite;
+  }
+}
+
+@keyframes heartbeat {
+  0%,
+  45%,
+  100% {
+    scale: 1;
+  }
+  15% {
+    scale: 1.22;
+  }
+  30% {
+    scale: 1.08;
+  }
+}
+
+/* ---------- Unlocked: brighter background ---------- */
+body.is-unlocked {
+  background-color: var(--color-background-unlocked);
+}
+
+/* ---------- Unlocked: the lock squeezes, then springs up ---------- */
+.is-unlocked .lock {
+  animation: lock-spring var(--duration-spring) var(--ease-out);
+}
+
+@keyframes lock-spring {
+  30% {
+    transform: scale(0.9);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  85% {
+    transform: scale(0.98);
+  }
+}
+
+/* ---------- Unlocked: the shackle opens ---------- */
+.is-unlocked .lock-shackle {
+  /* 1. slide up along the lock's own axis */
+  translate:
+    calc(sin(var(--axis)) * var(--lift))
+    calc(cos(var(--axis)) * var(--lift) * -1);
+  /* 2. then swing open around the left leg */
+  rotate: var(--swing);
+  transition:
+    translate var(--duration-lift) var(--ease-out) var(--delay-lift),
+    rotate var(--duration-swing) var(--ease-spring) var(--delay-swing);
+}
+
+/* ---------- Unlocked: decorations burst out ---------- */
+.is-unlocked .decor {
+  --burst: 1;
+
+  transition-property: translate, rotate, scale;
+  transition-duration: var(--duration-burst);
+  transition-timing-function: var(--ease-spring);
+  transition-delay: calc(var(--delay-burst) + var(--index) * var(--stagger));
+}
+
+.is-unlocked .decor img {
+  filter: brightness(1.15) drop-shadow(0 0 1.2cqw var(--color-white));
+}
+
+/* ---------- Button: Sign in → spinner → Unlocked! ---------- */
+.spinner {
+  width: 1.1em;
+  aspect-ratio: 1;
+  border: 2.5px solid rgb(255 255 255 / 0.3);
+  border-top-color: var(--color-white);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.is-loading .state-idle,
+.is-unlocked .state-idle {
+  opacity: 0;
+  translate: 0 -100%;
+}
+
+.is-loading .state-loading {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The spinner keeps turning until "Unlocked!" takes its place */
+.is-unlocked .state-loading {
+  transition-delay: var(--delay-success);
+}
+
+.is-unlocked .state-success {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: var(--delay-success);
+}
+
+.is-unlocked .sign-in::before {
+  scale: 1 1;
+  transition-delay: var(--delay-success);
+}
+
+.is-loading .sign-in,
+.is-unlocked .sign-in {
+  cursor: default;
+}
+
+/* ---------- Shake: tugged, but still locked ---------- */
+/* One class: .is-unlocked .lock (2 classes) still wins if both apply */
+.is-shaking {
+  animation: lock-shake var(--duration-shake) var(--ease-in-out);
+}
+
+@keyframes lock-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(-3%) rotate(-7deg);
+  }
+  35% {
+    transform: translateX(3%) rotate(6deg);
+  }
+  55% {
+    transform: translateX(-2%) rotate(-4deg);
+  }
+  75% {
+    transform: translateX(1%) rotate(2deg);
+  }
+}
+
+/* ---------- The lock watches the form ---------- */
+body:has(#email:focus) .lock {
+  --lean: var(--lean-email);
+}
+
+body:has(#password:focus) .lock {
+  --lean: var(--lean-password);
+}
+
+/* ---------- Keyhole glow while the password has focus ---------- */
+.keyhole-glow {
+  position: absolute;
+  z-index: 3;
+  left: 35.5cqw;
+  top: 34.7cqw;
+  width: 30cqw;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #ff8ccc 0%, rgb(255 70 165 / 0.45) 40%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity var(--duration-hover) var(--ease-out);
+}
+
+body:has(#password:focus) .keyhole-glow {
+  opacity: 1;
+}
+
+/* ---------- Touch: script.js adds .is-tapped for a moment ---------- */
+.is-tapped {
+  --hover: 1;
+}
+
+.heart.is-tapped img {
+  animation: var(--drift), heartbeat var(--duration-heartbeat) ease-in-out infinite;
+}
+
+/* ---------- Responsive: one column below 1024px ---------- */
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.5rem;
+    padding: 0 var(--page-padding) 3rem;
+  }
+
+  .hero {
+    width: min(100%, 40rem);
+    align-self: auto;
+  }
+
+  .login {
+    --form-size: 1rem;
+
+    width: min(100%, 30rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .options {
+    font-size: 0.92em;
+  }
+}
+
+/* ---------- Reduced motion: every state still changes, instantly ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+}
